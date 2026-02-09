@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IntentShop - Smart Grocery Shopping</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --purple-primary: #8B5CF6;
+            --purple-dark: #7C3AED;
+            --purple-light: #A78BFA;
+            --purple-bg: #F5F3FF;
+            --green-accent: #10B981;
+            --text-primary: #1F2937;
+            --text-secondary: #6B7280;
+            --bg-white: #FFFFFF;
+            --border-color: #E5E7EB;
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0;
+        }
+
+        /* Header - Zepto Style */
+        .header {
+            background: var(--bg-white);
+            padding: 16px 20px;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--purple-primary), var(--purple-dark));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 24px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--purple-primary);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            padding: 24px 20px;
+        }
+
+        /* Search Section - Zepto Style */
+        .search-container {
+            background: var(--bg-white);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .search-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 16px 56px 16px 20px;
+            font-size: 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            outline: none;
+            transition: all 0.2s;
+            background: var(--purple-bg);
+        }
+
+        .search-input:focus {
+            border-color: var(--purple-primary);
+            background: var(--bg-white);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 24px;
+            height: 24px;
+            background: var(--purple-primary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .search-icon:hover {
+            background: var(--purple-dark);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .quick-searches {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .quick-search-chip {
+            padding: 8px 16px;
+            background: var(--purple-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .quick-search-chip:hover {
+            background: var(--purple-primary);
+            color: white;
+            border-color: var(--purple-primary);
+        }
+
+        /* Intent Display - Minimal Zepto Style */
+        .intent-card {
+            background: var(--bg-white);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--purple-primary);
+        }
+
+        .intent-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .intent-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .confidence-badge {
+            padding: 4px 12px;
+            background: var(--green-accent);
+            color: white;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .intent-details {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .intent-detail {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            background: var(--purple-bg);
+            border-radius: 8px;
+        }
+
+        .intent-detail-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .intent-detail-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Results Section - Zepto Grid Style */
+        .results-container {
+            background: var(--bg-white);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .results-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .results-count {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .total-price-badge {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, var(--purple-primary), var(--purple-dark));
+            color: white;
+            border-radius: 12px;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .budget-alert {
+            padding: 12px 16px;
+            background: #ECFDF5;
+            border: 1px solid var(--green-accent);
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #065F46;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .reasoning-box {
+            padding: 16px;
+            background: var(--purple-bg);
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Product Grid - Zepto Card Style */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .product-card {
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-4px);
+        }
+
+        .product-image-container {
+            position: relative;
+            width: 100%;
+            height: 180px;
+            background: var(--purple-bg);
+            overflow: hidden;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .stock-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            padding: 4px 10px;
+            background: var(--green-accent);
+            color: white;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .product-content {
+            padding: 16px;
+        }
+
+        .product-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            line-height: 1.3;
+        }
+
+        .product-category {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .product-tags {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .product-tag {
+            padding: 3px 8px;
+            background: var(--purple-bg);
+            color: var(--purple-dark);
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .product-price {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--purple-primary);
+        }
+
+        .add-button {
+            padding: 8px 16px;
+            background: var(--purple-primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .add-button:hover {
+            background: var(--purple-dark);
+            transform: scale(1.05);
+        }
+
+        /* Loading State */
+        .loading-container {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--border-color);
+            border-top: 4px solid var(--purple-primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 16px;
+            color: white;
+            font-weight: 500;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            background: var(--bg-white);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .empty-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .empty-subtitle {
+            font-size: 16px;
+            color: var(--text-secondary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-stats {
+                display: none;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .intent-details {
+                flex-direction: column;
+            }
+
+            .results-header {
+                flex-direction: column;
+                gap: 12px;
+                align-items: flex-start;
+            }
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: white;
+            padding: 16px 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideIn 0.3s ease-out;
+            z-index: 1000;
+            border-left: 4px solid var(--green-accent);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast-icon {
+            font-size: 20px;
+        }
+
+        .toast-text {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const API_URL = 'http://localhost:8000';
+
+        const QUICK_SEARCHES = [
+            "Breakfast 5 days ₹500",
+            "Weekly groceries ₹2000",
+            "Diabetic meal ₹1500",
+            "Veg breakfast 7 days",
+            "Protein meals ₹1000",
+        ];
+
+        function App() {
+            const [query, setQuery] = useState('');
+            const [loading, setLoading] = useState(false);
+            const [results, setResults] = useState(null);
+            const [intent, setIntent] = useState(null);
+            const [stats, setStats] = useState({ total_searches: 0, average_basket_value: 0, total_products: 0 });
+            const [toast, setToast] = useState(null);
+
+            useEffect(() => {
+                fetchStats();
+            }, []);
+
+            const fetchStats = async () => {
+                try {
+                    const response = await fetch(`${API_URL}/analytics/stats`);
+                    const data = await response.json();
+                    setStats(data);
+                } catch (error) {
+                    console.error('Stats error:', error);
+                }
+            };
+
+            const showToast = (message) => {
+                setToast(message);
+                setTimeout(() => setToast(null), 3000);
+            };
+
+            const handleSearch = async () => {
+                if (!query.trim()) {
+                    showToast("Please enter what you're looking for");
+                    return;
+                }
+
+                setLoading(true);
+                setResults(null);
+                setIntent(null);
+
+                try {
+                    const response = await fetch(`${API_URL}/search`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ query }),
+                    });
+
+                    const data = await response.json();
+                    setIntent(data.intent);
+                    setResults(data.results);
+                    fetchStats();
+                    showToast("Found perfect matches! 🎉");
+                } catch (error) {
+                    console.error('Search error:', error);
+                    showToast("Connection error. Is backend running?");
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const handleKeyPress = (e) => {
+                if (e.key === 'Enter') handleSearch();
+            };
+
+            return (
+                <div className="app-container">
+                    {/* Header - Zepto Style */}
+                    <div className="header">
+                        <div className="header-content">
+                            <div className="logo">
+                                <div className="logo-icon">🛒</div>
+                                <div className="logo-text">IntentShop</div>
+                            </div>
+                            <div className="header-stats">
+                                <div className="stat">
+                                    <div className="stat-value">{stats.total_searches}</div>
+                                    <div>Searches</div>
+                                </div>
+                                <div className="stat">
+                                    <div className="stat-value">₹{stats.average_basket_value}</div>
+                                    <div>Avg Basket</div>
+                                </div>
+                                <div className="stat">
+                                    <div className="stat-value">{stats.total_products}</div>
+                                    <div>Products</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="main-content">
+                        {/* Search Box */}
+                        <div className="search-container">
+                            <label className="search-label">What are you looking for?</label>
+                            <div className="search-box">
+                                <input
+                                    type="text"
+                                    className="search-input"
+                                    placeholder="e.g., Healthy breakfast for 5 days under ₹500"
+                                    value={query}
+                                    onChange={(e) => setQuery(e.target.value)}
+                                    onKeyPress={handleKeyPress}
+                                    autoFocus
+                                />
+                                <div className="search-icon" onClick={handleSearch}>
+                                    <span style={{color: 'white', fontSize: '16px'}}>🔍</span>
+                                </div>
+                            </div>
+                            <div className="quick-searches">
+                                {QUICK_SEARCHES.map((qs, idx) => (
+                                    <div
+                                        key={idx}
+                                        className="quick-search-chip"
+                                        onClick={() => setQuery(qs)}
+                                    >
+                                        {qs}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Loading */}
+                        {loading && (
+                            <div className="loading-container">
+                                <div className="loading-spinner"></div>
+                                <div className="loading-text">Finding the best products for you...</div>
+                            </div>
+                        )}
+
+                        {/* Intent Display */}
+                        {intent && !loading && (
+                            <div className="intent-card">
+                                <div className="intent-header">
+                                    <div className="intent-title">✨ We understood your request</div>
+                                    {intent.confidence > 0.8 && (
+                                        <div className="confidence-badge">
+                                            {Math.round(intent.confidence * 100)}% match
+                                        </div>
+                                    )}
+                                </div>
+                                <div className="intent-details">
+                                    {intent.category && (
+                                        <div className="intent-detail">
+                                            <span className="intent-detail-label">Category:</span>
+                                            <span className="intent-detail-value">{intent.category}</span>
+                                        </div>
+                                    )}
+                                    {intent.budget && (
+                                        <div className="intent-detail">
+                                            <span className="intent-detail-label">Budget:</span>
+                                            <span className="intent-detail-value">₹{intent.budget}</span>
+                                        </div>
+                                    )}
+                                    {intent.duration_days && (
+                                        <div className="intent-detail">
+                                            <span className="intent-detail-label">Duration:</span>
+                                            <span className="intent-detail-value">{intent.duration_days} days</span>
+                                        </div>
+                                    )}
+                                    {intent.preferences.length > 0 && (
+                                        <div className="intent-detail">
+                                            <span className="intent-detail-label">Preferences:</span>
+                                            <span className="intent-detail-value">{intent.preferences.join(', ')}</span>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Results */}
+                        {results && !loading && (
+                            <div className="results-container">
+                                <div className="results-header">
+                                    <div>
+                                        <div className="results-title">Your Smart Bundle</div>
+                                        <div className="results-count">{results.products.length} items selected</div>
+                                    </div>
+                                    <div className="total-price-badge">₹{results.total_price.toFixed(2)}</div>
+                                </div>
+
+                                {intent.budget && results.budget_status === 'within_budget' && (
+                                    <div className="budget-alert">
+                                        <span style={{fontSize: '20px'}}>✓</span>
+                                        <span>Within budget! You save ₹{results.savings.toFixed(2)}</span>
+                                    </div>
+                                )}
+
+                                <div className="reasoning-box">
+                                    💡 {results.reasoning}
+                                </div>
+
+                                <div className="products-grid">
+                                    {results.products.map((product) => (
+                                        <div key={product.id} className="product-card">
+                                            <div className="product-image-container">
+                                                {product.image_url && (
+                                                    <img
+                                                        src={product.image_url}
+                                                        alt={product.name}
+                                                        className="product-image"
+                                                        onError={(e) => {
+                                                            e.target.style.display = 'none';
+                                                        }}
+                                                    />
+                                                )}
+                                                {product.stock > 0 && (
+                                                    <div className="stock-badge">In Stock</div>
+                                                )}
+                                            </div>
+                                            <div className="product-content">
+                                                <div className="product-name">{product.name}</div>
+                                                <div className="product-category">{product.category}</div>
+                                                <div className="product-tags">
+                                                    {product.tags.slice(0, 3).map((tag, idx) => (
+                                                        <span key={idx} className="product-tag">{tag}</span>
+                                                    ))}
+                                                </div>
+                                                <div className="product-footer">
+                                                    <div className="product-price">₹{product.price}</div>
+                                                    <button className="add-button">Add</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Empty State */}
+                        {!loading && !results && (
+                            <div className="empty-state">
+                                <div className="empty-icon">🛒</div>
+                                <div className="empty-title">Smart Shopping Made Simple</div>
+                                <div className="empty-subtitle">
+                                    Tell us what you need, and we'll find the perfect products for you
+                                </div>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Toast */}
+                    {toast && (
+                        <div className="toast">
+                            <span className="toast-icon">✓</span>
+                            <span className="toast-text">{toast}</span>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
